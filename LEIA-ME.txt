@@ -1,0 +1,74 @@
+CliniPet v5 — fluxo entre setores e prontuário histórico.
+Abra index.html. Faça backup JSON antes de usar a nova versão. Dados no localStorage do mesmo navegador e origem.
+Em cada setor, use Encaminhar; o registro deixa a lista ativa e vai ao histórico do pet e tutor. Finalizar também arquiva. TaxiDog ao concluir Buscar marca No local.
+Esta versão local é de testes: sem login real, sincronização na nuvem, trilha auditável protegida ou emissão de NF-e.
+
+
+VERSÃO 6 — TUTORES E PETS
+- A aba Pets foi removida do menu. Cadastre vários pets dentro de cada tutor.
+- Para atendimento, agenda, vacinas, banho/tosa e TaxiDog, selecione primeiro o tutor e depois o pet.
+- O histórico individual de cada pet e o histórico agregado por tutor permanecem disponíveis.
+- Os dados seguem separados internamente por ID para manter as relações e preservar backups anteriores.
+
+VERSÃO 7 — TRANSPORTE
+- Agenda solicita TaxiDog somente para BUSCAR e trazer o animal para a clínica.
+- Finalização no Veterinário, Banho e Tosa ou Vacinação pergunta: 1 Tutor retira, 2 TaxiDog leva.
+- No caso de Tutor, atendimento sai da fila e é arquivado; no caso TaxiDog, cria serviço LEVAR e arquiva o atendimento.
+- A corrida fica no TaxiDog até Coletado -> Entregue e depois no histórico.
+- Dados locais no navegador; sem sincronização entre dispositivos.
+
+VERSÃO 8 — A Agenda não possui mais Solicitar busca ou opção TaxiDog busca. O encaminhamento inicial continua disponível. Os setores decidem a saída para tutor ou TaxiDog.
+
+VERSÃO 10: Agenda define os valores. Banho e Tosa apenas visualiza o valor e não pode modificá-lo pelo formulário. Cadastros novos de banho e tosa devem partir da Agenda. Validação implementada na interface local; controle antifraude exige backend e permissões no banco de dados.
+
+
+VERSÃO 11: Veterinário e Vacinação unificados no menu; Internamento e Hotel Pet como setores; relatórios e procedimentos nas fichas; Recepção acessa os setores e relatórios operacionais, mas não Financeiro. Perfis são APENAS simulação local, não há autenticação nem restrição segura no banco. Faça backup ANTES de usar outro arquivo.
+
+VERSÃO 12 — TRANSPORTE DE ENTRADA NA AGENDA
+- Novo campo: Como o pet chegará à clínica? Tutor leva / TaxiDog busca.
+- Ao salvar com TaxiDog busca, cria solicitação Buscar no TaxiDog automaticamente, sem duplicar corridas abertas do agendamento.
+- Se escolher Tutor leva ou cancelar o agendamento, buscas ainda pendentes são canceladas (buscas já coletadas não são canceladas automaticamente).
+- A entrega após o atendimento continua sendo decidida pelo setor responsável.
+
+VERSÃO 13:
+- Nova aba Tabela de procedimentos: preços por serviço, vacina específica, diárias e quilometragem.
+- Na Agenda: selecionar procedimento preenche preço, quantidade/diárias multiplica o preço; valor final pode ser alterado.
+- TaxiDog: valor do transporte editável por corrida, para ajustes de quilometragem.
+- Ao concluir com retirada pelo tutor, o serviço entra no Financeiro uma única vez.
+- Se o TaxiDog faz a entrega final, o lançamento do atendimento ocorre ao marcar a entrega como concluída.
+- Ao concluir uma corrida com tarifa, sua tarifa entra separadamente no Financeiro.
+- Os lançamentos automáticos começam como PENDENTES (não como pagos). Administrador confirma o recebimento manualmente.
+- A Recepção não vê Financeiro na interface, porém a segurança real exige login e permissões no servidor.
+ATENÇÃO: valores definidos anteriormente não são recalculados retroativamente. Dados continuam locais; exporte backup antes de atualizar.
+
+
+VERSÃO 14 — PRODUTOS E SERVIÇOS
+- Agora existe uma aba única Produtos e Serviços. A tabela de procedimentos antiga foi movida visualmente para ela; os dados continuam em db.procedimentos, portanto backups antigos são compatíveis.
+- Atalhos cadastráveis: Banho, Tosa, Banho e tosa, Tosa higiênica, Banho a seco. Clique para definir um valor; nenhum preço é inventado.
+- Serviços adicionais, vacinas por nome, diárias, procedimentos clínicos continuam cadastráveis na mesma área.
+- A Agenda continua sugerindo o preço do serviço cadastrado, com ajuste manual da recepção e restrição de edição de preço no Banho e Tosa.
+- Faça backup JSON antes de atualizar. Ambiente de testes local, sem proteção por papel no servidor.
+
+VERSÃO 15 — CORREÇÃO DE FINALIZAÇÃO
+- Ao marcar Entregue numa corrida 'Levar', a Agenda vinculada passa para Concluído.
+- Encerramento preserva histórico e lançamentos financeiros sem duplicar.
+- Corridas de 'Buscar' apenas atualizam o setor para No local.
+- Em entregas antigas já realizadas, o sistema tenta reparar o status na abertura.
+- Para corridas antigas sem vínculo, a recuperação só ocorre se um único agendamento for identificado com segurança.
+Faça backup JSON antes de trocar a versão. Os dados locais dependem da origem (endereço) do navegador.
+
+VERSÃO 16 — AGENDA ATIVA / HISTÓRICO
+A Agenda mostra, por padrão, apenas agendamentos em aberto. Ao finalizar a retirada pelo tutor ou a entrega pelo TaxiDog, o status Concluído retira automaticamente o atendimento da lista principal. O registro permanece na aba Histórico / concluídos, no histórico do tutor e do pet, e seus lançamentos financeiros são preservados. Agendamentos concluídos não podem ser reencaminhados.
+
+
+VERSÃO 17 — INTERNAMENTO COM CARDS E AVISOS DE MEDICAÇÃO
+- Internamento mostra cada paciente ativo em um card com tutor, veterinário, entrada, alta prevista, evolução e procedimentos.
+- Cadastre em cada card medicações com nome, dose, via, orientações, próxima data/hora e intervalo de repetição (0 = dose única).
+- Alertas dentro do card: programada, até 60 minutos, dose atrasada; contadores no topo. Atualizam a cada 30 segundos com o sistema aberto.
+- "Registrar administração" exige nome do profissional e horário real. A ação registra a dose no histórico e calcula o próximo horário usando o horário originalmente agendado, sem pular doses pendentes.
+- "Suspender" interrompe os próximos avisos sem apagar registros. "Reativar/reagendar" abre a edição de horário.
+- Ao concluir/encaminhar, a ficha sai da lista ativa, mas as administrações anteriores e registros do pet/tutor permanecem nos dados e no backup JSON.
+- IMPORTANTE: este recurso é somente de controle e aviso local. Não envia notificações push e não funciona com o navegador fechado; não substitui prescrição veterinária, conferência de horários nem protocolos clínicos.
+- Os dados continuam no armazenamento local. Faça backup em Configurações antes de substituir arquivos.
+
+CHEGADAS AGENDADAS: internações com status Agendado ficam em uma lista separada; clique Marcar no local para mover para os cards de pets presentes.
